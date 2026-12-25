@@ -3,7 +3,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/Node-24-green.svg)](Dockerfile)
 
-A standalone, zero-fork sidecar for self-hosted **MIT PubPub** that connects published articles and collections to [OBRAA](https://obraa.org) for automatic **Internet Archive preservation**, **AI scraper consent**, **file authenticity**, and **global discovery**.
+A plugin for self-hosted **MIT PubPub** that connects published articles and collections to [OBRAA](https://obraa.org) for automatic **Internet Archive preservation**, **AI scraper consent**, **file authenticity**, and **global discovery**.
 
 It works alongside any persistent identifier your PubPub already uses, including Crossref DOIs, DataCite DOIs, ARKs via [`pubpub-ark`](https://github.com/pinoyseoul/pubpub-ark), and Handles.
 
