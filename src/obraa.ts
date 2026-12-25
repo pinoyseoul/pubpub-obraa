@@ -118,6 +118,17 @@ export const upsertObraaRecord = async (
 		);
 	}
 
+	if (
+		!res.ok &&
+		res.status === 409 &&
+		String(res.error || '').includes('DUPLICATE_FINGERPRINT')
+	) {
+		console.warn(
+			`[pubpub-obraa] ${payload.pid}: 409 DUPLICATE_FINGERPRINT (already sealed under existing ARK); treating as preserved`,
+		);
+		return { ok: true, status: 409, body: res.body };
+	}
+
 	if (!res.ok) {
 		console.warn(
 			`[pubpub-obraa] Upsert failed for ${payload.pid} (status=${res.status}, token=${maskToken(config.apiToken)}): ${res.error}`,

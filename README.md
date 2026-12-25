@@ -117,6 +117,7 @@ docker exec pubpub-obraa node dist/src/cli.js \
 
 - Landing URLs on `localhost`, `.local`, `.internal`, or private IPs (`10.x`, `192.168.x`, `172.16-31.x`) are skipped automatically.
 - `perma:` links are skipped because OBRAA resolves DOIs, ARKs, and Handles.
+- If you pair `pubpub-ark` with OBRAA's institutional NAAN (`35919`), set `ARK_PUB_SHOULDER=p1` and `ARK_COLLECTION_SHOULDER=p1` (matching OBRAA's canonical shoulders) so partner shoulder validation succeeds.
 - PDFs are only downloaded when a Pub's PDF export changes (or if a previous download failed and needs retry), so steady-state polls perform zero PDF downloads.
 - Initial `sha256` fingerprints cannot be overwritten once sealed in OBRAA. If a later release (v2+) produces a different PDF hash, `pubpub-obraa` automatically retries without `sha256` on `409 IMMUTABLE_INITIAL_FINGERPRINT` so metadata updates still succeed.
 - Because OBRAA tombstones are permanent (`HTTP 410`), automatic background tombstoning never fires on a `0`-row query and requires a PID to be absent for **2 consecutive polls** plus a direct `SELECT` verification by ID before calling `/api/link/tombstone`.
