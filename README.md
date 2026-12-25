@@ -1,5 +1,7 @@
 # pubpub-obraa
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25638357.svg)](https://doi.org/10.5281/zenodo.25638357)
+
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/Node-24-green.svg)](Dockerfile)
 
