@@ -1,0 +1,29 @@
+services:
+  pubpub-obraa:
+    image: ghcr.io/pinoyseoul/pubpub-obraa:latest
+    container_name: pubpub-obraa
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://pubpub_obraa_ro:${PUBPUB_RO_PASSWORD}@postgres:5432/pubpub
+      OBRAA_API_URL: https://dx.obraa.org
+      OBRAA_API_TOKEN: ${OBRAA_API_TOKEN}
+      BASE_DOMAIN: press.example.edu
+      OBRAA_TDM_RESERVATION: "true"
+      OBRAA_AI_DISCLOSURE: none
+      OBRAA_TIMEOUT_MS: "6000"
+      OBRAA_POLL_INTERVAL_SECONDS: "60"
+      OBRAA_STATE_FILE: /data/state.json
+      # Optional: rewrite public asset URLs to internal MinIO/SeaweedFS for local PDF hashing
+      # PUBLIC_S3_BASE_URL: https://storage.example.edu/assets
+      # INTERNAL_S3_BASE_URL: http://minio:9000/assets
+    volumes:
+      - pubpub_obraa_state:/data
+    networks:
+      - pubpub_internal
+
+volumes:
+  pubpub_obraa_state:
+
+networks:
+  pubpub_internal:
+    external: true

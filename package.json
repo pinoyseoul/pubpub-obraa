@@ -1,0 +1,44 @@
+{
+  "name": "pubpub-obraa",
+  "version": "1.0.0",
+  "description": "Standalone zero-fork read-only sidecar connecting self-hosted MIT PubPub to OBRAA for automatic Internet Archive preservation, AI scraper consent, file authenticity, and global discovery.",
+  "license": "Apache-2.0",
+  "author": "OBRA Incorporated <support@openscience.ph>",
+  "homepage": "https://github.com/pinoyseoul/pubpub-obraa#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pinoyseoul/pubpub-obraa.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pinoyseoul/pubpub-obraa/issues"
+  },
+  "keywords": [
+    "pubpub",
+    "obraa",
+    "internet-archive",
+    "tdm",
+    "ai-consent",
+    "persistent-identifier",
+    "scholarly-publishing",
+    "open-access"
+  ],
+  "type": "module",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/index.js",
+    "cli": "node dist/src/cli.js",
+    "test": "npm run build && node --test dist/tests/*.test.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
