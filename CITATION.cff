@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "pubpub-obraa: Web Archiving, Indexing, and AI Opt-Out Sidecar for PubPub"
+authors:
+  - family-names: "Ang"
+    given-names: "Nash"
+    affiliation: "OBRAA"
+    orcid: "https://orcid.org/0009-0001-7920-4027"
+repository-code: "https://github.com/pinoyseoul/pubpub-obraa"
+license: "Apache-2.0"
+keywords:
+  - "PubPub"
+  - "Internet Archive"
+  - "W3C TDMRep"
+  - "open access"
+  - "digital preservation"
+  - "Docker"
+  - "OBRAA"

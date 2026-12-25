@@ -1,0 +1,40 @@
+{
+  "title": "pubpub-obraa: Web Archiving, Indexing, and AI Opt-Out Sidecar for PubPub",
+  "upload_type": "software",
+  "access_right": "open",
+  "language": "eng",
+  "license": "apache-2.0",
+  "creators": [
+    {
+      "name": "Ang, Nash",
+      "affiliation": "OBRAA",
+      "orcid": "0009-0001-7920-4027"
+    }
+  ],
+  "description": "Independent publishers running self-hosted PubPub instances need a practical way to archive published articles off-site and signal machine-readable AI usage preferences.\n\npubpub-obraa runs alongside PubPub as a lightweight Docker sidecar that triggers automated Internet Archive snapshots, indexes published metadata into OBRAA, and emits W3C TDMRep opt-out metadata.",
+  "keywords": [
+    "PubPub",
+    "Internet Archive",
+    "W3C TDMRep",
+    "open access",
+    "digital preservation",
+    "Docker",
+    "OBRAA"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/pinoyseoul/pubpub-obraa",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://obraa.org",
+      "relation": "isDescribedBy"
+    },
+    {
+      "identifier": "https://www.pubpub.org/",
+      "relation": "references"
+    }
+  ],
+  "notes": "Companion Docker sidecar for self-hosted PubPub instances. Archived in Software Heritage under Save Request #2804363."
+}
