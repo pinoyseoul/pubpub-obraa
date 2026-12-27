@@ -28,7 +28,7 @@ OBRAA is a metadata and resolver service, not a file host. This sidecar sends on
 flowchart LR
     PUB["Existing Stock PubPub<br/>(DOI, ARK, or Handle)"]
     DB["PubPub PostgreSQL<br/>(Read-Only SELECT)"]
-    PDF["PubPub Asset Storage<br/>(S3 / MinIO / SeaweedFS)"]
+    PDF["PubPub Asset Storage<br/>(S3 / SeaweedFS)"]
     SIDECAR["pubpub-obraa Sidecar<br/>1. Poll Released Works<br/>2. Hash PDF Locally (SHA-256)<br/>3. Sync & Tombstone<br/>4. State (/data/state.json)"]
     API["dx.obraa.org<br/>POST /api/link/upsert<br/>POST /api/link/tombstone"]
     IA["Internet Archive<br/>Automatic Page Preservation"]
@@ -93,7 +93,7 @@ Copy `.env.example` to `.env`, set `DATABASE_URL`, `OBRAA_API_TOKEN`, and `BASE_
 | `OBRAA_POLL_INTERVAL_SECONDS` | No | `60` | Background polling interval in seconds |
 | `OBRAA_STATE_FILE` | No | `/data/state.json` | Persistent state file path for change tracking and tombstones |
 | `PUBLIC_S3_BASE_URL` | No | `""` | Optional public asset URL prefix to rewrite to `INTERNAL_S3_BASE_URL` |
-| `INTERNAL_S3_BASE_URL` | No | `""` | Optional internal S3/MinIO URL for local PDF hashing |
+| `INTERNAL_S3_BASE_URL` | No | `""` | Optional internal S3/SeaweedFS URL for local PDF hashing |
 | `HEALTH_PORT` | No | `8081` | Port for `GET /healthz` |
 
 ## Admin CLI
