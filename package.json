@@ -1,6 +1,6 @@
 {
   "name": "pubpub-obraa",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Standalone zero-fork read-only sidecar connecting self-hosted MIT PubPub to OBRAA for automatic Internet Archive preservation, AI scraper consent, file authenticity, and global discovery.",
   "license": "Apache-2.0",
   "author": "OBRA Incorporated <support@openscience.ph>",
