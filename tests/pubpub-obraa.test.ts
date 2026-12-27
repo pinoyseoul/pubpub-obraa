@@ -4,6 +4,7 @@ import test from 'node:test';
 import { maskToken } from '../src/config.js';
 import {
 	isPrivateOrLocalHost,
+	mapCollectionResourceType,
 	mapLicenseKind,
 	mapResourceType,
 	normalizeOrcid,
@@ -33,6 +34,10 @@ test('resource type, license mapping, ORCID normalization, and token masking', (
 	assert.equal(mapResourceType('conference'), 'ConferencePaper');
 	assert.equal(mapResourceType('issue'), 'JournalArticle');
 	assert.equal(mapResourceType(null), 'JournalArticle');
+	assert.equal(mapCollectionResourceType('issue'), 'Journal');
+	assert.equal(mapCollectionResourceType('book'), 'Book');
+	assert.equal(mapCollectionResourceType('conference'), 'ConferenceProceeding');
+	assert.equal(mapCollectionResourceType(null), 'Collection');
 	assert.deepEqual(mapLicenseKind('copyright'), {
 		license: 'All Rights Reserved',
 		rightsStatus: 'all_rights_reserved',

@@ -22,10 +22,12 @@ export type SyncablePub = {
 
 export type SyncableCollection = {
 	id: string;
+	communityId: string;
 	slug: string;
 	title: string;
 	kind: string;
 	doi: string;
+	description: string | null;
 	createdAt: Date;
 	updatedAt: Date;
 	subdomain: string;
@@ -49,6 +51,7 @@ export type PrimaryCollectionRow = {
 	id: string;
 	title: string | null;
 	kind: string | null;
+	doi: string | null;
 };
 
 export class PubPubReadDb {
@@ -90,8 +93,9 @@ export class PubPubReadDb {
 
 	async listSyncableCollections(limit?: number): Promise<SyncableCollection[]> {
 		const sql = `
-			SELECT col.id, col.slug, col.title, col.kind,
+			SELECT col.id, col."communityId", col.slug, col.title, col.kind,
 			       COALESCE(NULLIF(TRIM(col.doi), ''), NULLIF(TRIM(col.metadata->>'doi'), '')) AS doi,
+			       NULLIF(TRIM(col.metadata->>'description'), '') AS description,
 			       col."createdAt", col."updatedAt",
 			       c.subdomain, c.domain, c.title AS "communityTitle", c."publishAs", c."citeAs"
 			FROM "Collections" col
@@ -149,7 +153,8 @@ export class PubPubReadDb {
 
 	async getPrimaryCollection(pubId: string): Promise<PrimaryCollectionRow | null> {
 		const res = await this.pool.query(
-			`SELECT col.id, col.title, col.kind
+			`SELECT col.id, col.title, col.kind,
+			        COALESCE(NULLIF(TRIM(col.doi), ''), NULLIF(TRIM(col.metadata->>'doi'), '')) AS doi
 			 FROM "CollectionPubs" cp
 			 JOIN "Collections" col ON col.id = cp."collectionId"
 			 WHERE cp."pubId" = $1
@@ -165,7 +170,7 @@ export class PubPubReadDb {
 	 * Fails open to null if the read-only role lacks SELECT on FacetBindings/Licenses.
 	 */
 	async getLicenseKind(
-		pubId: string,
+		pubId: string | null,
 		collectionId: string | null,
 		communityId: string,
 	): Promise<string | null> {
@@ -173,7 +178,7 @@ export class PubPubReadDb {
 			const res = await this.pool.query(
 				`SELECT l.kind,
 				        CASE
-				          WHEN fb."pubId" = $1 THEN 1
+				          WHEN $1::uuid IS NOT NULL AND fb."pubId" = $1::uuid THEN 1
 				          WHEN $2::uuid IS NOT NULL AND fb."collectionId" = $2::uuid THEN 2
 				          ELSE 3
 				        END AS priority
@@ -181,7 +186,7 @@ export class PubPubReadDb {
 				 JOIN "Licenses" l ON l."facetBindingId" = fb.id
 				 WHERE l.kind IS NOT NULL
 				   AND (
-				     fb."pubId" = $1
+				     ($1::uuid IS NOT NULL AND fb."pubId" = $1::uuid)
 				     OR ($2::uuid IS NOT NULL AND fb."collectionId" = $2::uuid)
 				     OR fb."communityId" = $3
 				   )

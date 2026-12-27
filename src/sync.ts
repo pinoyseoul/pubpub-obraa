@@ -56,6 +56,19 @@ export const mapResourceType = (collectionKind?: string | null): string => {
 	return 'JournalArticle';
 };
 
+export const mapCollectionResourceType = (collectionKind?: string | null): string => {
+	switch ((collectionKind || '').trim().toLowerCase()) {
+		case 'book':
+			return 'Book';
+		case 'conference':
+			return 'ConferenceProceeding';
+		case 'issue':
+			return 'Journal';
+		default:
+			return 'Collection';
+	}
+};
+
 export const mapLicenseKind = (
 	kind?: string | null,
 ): { license: string; rightsStatus: 'open_license' | 'public_domain' | 'all_rights_reserved' } => {
@@ -184,6 +197,7 @@ export const runSyncCycle = async (
 		const publishedIn = (primaryCol?.title || pub.citeAs || pub.communityTitle || publisher).trim();
 		const desc = stripHtml(pub.description);
 
+		const primaryColPid = primaryCol?.doi ? normalizePid(primaryCol.doi) : null;
 		const payload: Record<string, any> = {
 			pid,
 			url: `https://${host}/pub/${pub.slug}`,
@@ -193,6 +207,7 @@ export const runSyncCycle = async (
 			...(desc && { description: desc }),
 			release_date: releaseDate,
 			resource_type: mapResourceType(primaryCol?.kind),
+			shoulder: 'p1',
 			publisher,
 			published_in: publishedIn,
 			rights_holder: publisher,
@@ -202,6 +217,15 @@ export const runSyncCycle = async (
 			ai_disclosure: config.aiDisclosure,
 			version: Math.max(1, Number(pub.releaseCount) || 1),
 			source_platform: 'pubpub',
+			...(primaryColPid && primaryColPid !== pid && {
+				related_pids: [
+					{
+						scheme: primaryColPid.startsWith('ark:') ? 'ark' : (primaryColPid.startsWith('hdl:') ? 'handle' : 'doi'),
+						identifier: primaryColPid,
+						relation: 'isPartOf',
+					},
+				],
+			}),
 			...(sha256 && { sha256 }),
 		};
 
@@ -250,10 +274,15 @@ export const runSyncCycle = async (
 		activePids.add(pid);
 
 		const prev = state.get(pid);
-		const authors = await db.getCollectionAuthors(col.id);
+		const [authors, licenseKind] = await Promise.all([
+			db.getCollectionAuthors(col.id),
+			db.getLicenseKind(null, col.id, col.communityId),
+		]);
+		const { license, rightsStatus } = mapLicenseKind(licenseKind);
 		const { creators, creatorOrcid } = extractAuthors(authors);
 		const releaseDate = new Date(col.createdAt).toISOString().slice(0, 10);
 		const publisher = (col.publishAs || col.communityTitle || host).trim();
+		const desc = stripHtml(col.description);
 
 		const payload: Record<string, any> = {
 			pid,
@@ -261,11 +290,15 @@ export const runSyncCycle = async (
 			title: col.title || 'Untitled Collection',
 			...(creators.length > 0 && { creators }),
 			...(creatorOrcid && { creator_orcid: creatorOrcid }),
+			...(desc && { description: desc }),
 			release_date: releaseDate,
-			resource_type: col.kind === 'book' ? 'Book' : 'Collection',
+			resource_type: mapCollectionResourceType(col.kind),
+			shoulder: 'p1',
 			publisher,
 			published_in: (col.citeAs || col.communityTitle || publisher).trim(),
 			rights_holder: publisher,
+			rights_status: rightsStatus,
+			license,
 			tdm_reservation: config.tdmReservation,
 			ai_disclosure: config.aiDisclosure,
 			version: 1,
