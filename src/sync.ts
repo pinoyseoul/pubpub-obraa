@@ -261,74 +261,83 @@ export const runSyncCycle = async (
 		if (delayMs > 0) await sleep(delayMs);
 	}
 
-	const collections = await db.listSyncableCollections(options.limit);
-	summary.collectionsChecked = collections.length;
+	if (config.syncCollections) {
+		const collections = await db.listSyncableCollections(options.limit);
+		summary.collectionsChecked = collections.length;
 
-	for (const col of collections) {
-		const pid = normalizePid(col.doi);
-		const host = col.domain || `${col.subdomain}.${config.baseDomain}`;
-		if (!pid || isPrivateOrLocalHost(host)) {
-			summary.skipped += 1;
-			continue;
-		}
-		activePids.add(pid);
-
-		const prev = state.get(pid);
-		const [authors, licenseKind] = await Promise.all([
-			db.getCollectionAuthors(col.id),
-			db.getLicenseKind(null, col.id, col.communityId),
-		]);
-		const { license, rightsStatus } = mapLicenseKind(licenseKind);
-		const { creators, creatorOrcid } = extractAuthors(authors);
-		const releaseDate = new Date(col.createdAt).toISOString().slice(0, 10);
-		const publisher = (col.publishAs || col.communityTitle || host).trim();
-		const desc = stripHtml(col.description);
-
-		const payload: Record<string, any> = {
-			pid,
-			url: `https://${host}/${col.slug}`,
-			title: col.title || 'Untitled Collection',
-			...(creators.length > 0 && { creators }),
-			...(creatorOrcid && { creator_orcid: creatorOrcid }),
-			...(desc && { description: desc }),
-			release_date: releaseDate,
-			resource_type: mapCollectionResourceType(col.kind),
-			shoulder: 'p1',
-			publisher,
-			published_in: (col.citeAs || col.communityTitle || publisher).trim(),
-			rights_holder: publisher,
-			rights_status: rightsStatus,
-			license,
-			tdm_reservation: config.tdmReservation,
-			ai_disclosure: config.aiDisclosure,
-			version: 1,
-			source_platform: 'pubpub',
-		};
-
-		const pHash = hashPayload(payload);
-		if (prev && prev.payloadHash === pHash) {
-			prev.missingPolls = 0;
-			summary.unchanged += 1;
-			continue;
-		}
-
-		const res = await upsertObraaRecord(payload, config, dryRun);
-		if (res.ok) {
-			summary.collectionsSynced += 1;
-			if (!dryRun) {
-				state.set(pid, {
-					kind: 'collection',
-					id: col.id,
-					payloadHash: pHash,
-					missingPolls: 0,
-					syncedAt: new Date().toISOString(),
-				});
+		for (const col of collections) {
+			const pid = normalizePid(col.doi);
+			const host = col.domain || `${col.subdomain}.${config.baseDomain}`;
+			if (!pid || isPrivateOrLocalHost(host)) {
+				summary.skipped += 1;
+				continue;
 			}
-			console.log(`[pubpub-obraa] ${dryRun ? '[dry-run] ' : ''}Synced Collection ${col.slug} (${pid})`);
-		} else {
-			summary.failed += 1;
+			activePids.add(pid);
+
+			const prev = state.get(pid);
+			const [authors, licenseKind] = await Promise.all([
+				db.getCollectionAuthors(col.id),
+				db.getLicenseKind(null, col.id, col.communityId),
+			]);
+			const { license, rightsStatus } = mapLicenseKind(licenseKind);
+			const { creators, creatorOrcid } = extractAuthors(authors);
+			const releaseDate = new Date(col.createdAt).toISOString().slice(0, 10);
+			const publisher = (col.publishAs || col.communityTitle || host).trim();
+			const desc = stripHtml(col.description);
+
+			const payload: Record<string, any> = {
+				pid,
+				url: `https://${host}/${col.slug}`,
+				title: col.title || 'Untitled Collection',
+				...(creators.length > 0 && { creators }),
+				...(creatorOrcid && { creator_orcid: creatorOrcid }),
+				...(desc && { description: desc }),
+				release_date: releaseDate,
+				resource_type: mapCollectionResourceType(col.kind),
+				shoulder: 'p1',
+				publisher,
+				published_in: (col.citeAs || col.communityTitle || publisher).trim(),
+				rights_holder: publisher,
+				rights_status: rightsStatus,
+				license,
+				tdm_reservation: config.tdmReservation,
+				ai_disclosure: config.aiDisclosure,
+				version: 1,
+				source_platform: 'pubpub',
+			};
+
+			const pHash = hashPayload(payload);
+			if (prev && prev.payloadHash === pHash) {
+				prev.missingPolls = 0;
+				summary.unchanged += 1;
+				continue;
+			}
+
+			const res = await upsertObraaRecord(payload, config, dryRun);
+			if (res.ok) {
+				summary.collectionsSynced += 1;
+				if (!dryRun) {
+					state.set(pid, {
+						kind: 'collection',
+						id: col.id,
+						payloadHash: pHash,
+						missingPolls: 0,
+						syncedAt: new Date().toISOString(),
+					});
+				}
+				console.log(`[pubpub-obraa] ${dryRun ? '[dry-run] ' : ''}Synced Collection ${col.slug} (${pid})`);
+			} else {
+				summary.failed += 1;
+			}
+			if (delayMs > 0) await sleep(delayMs);
 		}
-		if (delayMs > 0) await sleep(delayMs);
+	} else if (!dryRun) {
+		// Prune previously tracked collection entries from local state without sending HTTP 410 tombstones
+		for (const [pid, entry] of state.allEntries()) {
+			if (entry.kind === 'collection') {
+				state.delete(pid);
+			}
+		}
 	}
 
 	// Safeguard #1: Protect against accidental permanent HTTP 410 tombstones
@@ -337,6 +346,7 @@ export const runSyncCycle = async (
 	if (reconcileTombstones && !options.limit && activePids.size > 0) {
 		for (const [pid, entry] of state.allEntries()) {
 			if (activePids.has(pid)) continue;
+			if (!config.syncCollections && entry.kind === 'collection') continue;
 
 			entry.missingPolls = (entry.missingPolls || 0) + 1;
 			if (!immediateTombstone && entry.missingPolls < 2) {

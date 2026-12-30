@@ -6,6 +6,7 @@ export type ObraaConfig = {
 	apiToken: string;
 	baseDomain: string;
 	tdmReservation: boolean;
+	syncCollections: boolean;
 	aiDisclosure: AiDisclosure;
 	timeoutMs: number;
 	pollIntervalSeconds: number;
@@ -49,6 +50,7 @@ export const loadConfig = (): ObraaConfig => {
 		.replace(/\/+$/, '');
 	const apiUrl = (process.env.OBRAA_API_URL?.trim() || 'https://dx.obraa.org').replace(/\/+$/, '');
 	const tdmReservation = parseBool(process.env.OBRAA_TDM_RESERVATION, true);
+	const syncCollections = parseBool(process.env.OBRAA_SYNC_COLLECTIONS, false);
 
 	const rawDisclosure = (process.env.OBRAA_AI_DISCLOSURE?.trim() || 'none') as AiDisclosure;
 	const aiDisclosure: AiDisclosure = VALID_DISCLOSURES.includes(rawDisclosure)
@@ -70,6 +72,7 @@ export const loadConfig = (): ObraaConfig => {
 		apiToken,
 		baseDomain,
 		tdmReservation,
+		syncCollections,
 		aiDisclosure,
 		timeoutMs,
 		pollIntervalSeconds,
